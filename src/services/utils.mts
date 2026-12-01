@@ -6,6 +6,7 @@ import addFormats from "ajv-formats";
 import addKeywords from "ajv-keywords";
 import type { JSONSchema7 } from "json-schema";
 import EntityNotFoundError from "../errors/EntityNotFoundError.mts";
+import { ObjectId } from "mongodb";
 
 export function formatFields(fields: string) {
   const fieldsArr = fields.split(",");
@@ -88,7 +89,7 @@ export async function generateToken(user: User): Promise<string> {
   return token;
 }
 
-export function validator(schema: JSONSchema7, data: Object) {
+export function validator(schema: JSONSchema7, data: unknown) {
   // for some reason typescript doesn't like this even though it is exactly how the documentation says to use these. We are just going to ignore the types for now 🤷🏻‍♂️
   // @ts-ignore
   const ajv = new Ajv();
@@ -96,6 +97,7 @@ export function validator(schema: JSONSchema7, data: Object) {
   addFormats(ajv);
   // @ts-ignore
   addKeywords(ajv, "instanceof");
+  ajv.addKeyword({ keyword: "objectId", schemaType: "boolean", validate: (enabled: boolean, value: unknown) => !enabled || value instanceof ObjectId });
   const validate = ajv.compile(schema);
   if (!validate(data)) {
     if (validate.errors) {
