@@ -1,117 +1,162 @@
 import type { JSONSchema7 } from "json-schema";
+import { USStates } from "./types.mts";
 
-// This extends the library's type definition to include your custom keyword
 declare module "json-schema" {
   export interface JSONSchema7 {
     instanceof?: string | string[];
+    objectId?: boolean;
   }
 }
-// Product schema
+
+const stringSchema: JSONSchema7 = { type: "string" };
+const numberSchema: JSONSchema7 = { type: "number" };
+const dateSchema: JSONSchema7 = { instanceof: "Date" };
+const stateSchema: JSONSchema7 = { type: "string", enum: [...USStates] };
+
+const colorSchema: JSONSchema7 = {
+  type: "object",
+  properties: {
+    colorCode: stringSchema,
+    colorName: stringSchema,
+    colorChipImageSrc: stringSchema,
+    colorPreviewImageSrc: stringSchema,
+  },
+  required: [
+    "colorCode",
+    "colorName",
+    "colorChipImageSrc",
+    "colorPreviewImageSrc",
+  ],
+};
+
+const addressSchema: JSONSchema7 = {
+  type: "object",
+  properties: {
+    street: stringSchema,
+    street2: stringSchema,
+    city: stringSchema,
+    state: stateSchema,
+    zipCode: stringSchema,
+    country: stringSchema,
+  },
+  required: ["street", "city", "state", "zipCode", "country"],
+};
+
+const cartItemSchema: JSONSchema7 = {
+  type: "object",
+  properties: {
+    productId: stringSchema,
+    productName: stringSchema,
+    price: numberSchema,
+    finalPrice: numberSchema,
+    productImageSrc: stringSchema,
+    productUrl: stringSchema,
+    productCategory: stringSchema,
+    productColor: colorSchema,
+    productSize: stringSchema,
+    productZipper: stringSchema,
+    quantity: { type: "integer", minimum: 1 },
+  },
+  required: [
+    "productId",
+    "productName",
+    "price",
+    "finalPrice",
+    "productImageSrc",
+    "productUrl",
+    "productCategory",
+    "quantity",
+  ],
+};
+
+export const CartItemsSchema: JSONSchema7 = {
+  type: "array",
+  items: cartItemSchema,
+};
+
 export const ProductSchema: JSONSchema7 = {
   $schema: "http://json-schema.org/draft-07/schema#",
   title: "Product",
-  description: "",
   type: "object",
   properties: {
-    _id: { type: "string" },
-    id: { type: "string" },
+    _id: stringSchema,
+    id: stringSchema,
+    quantity: numberSchema,
     isClearance: { type: "boolean" },
     category: {
       type: "string",
       enum: ["tents", "backpacks", "sleeping-bags", "hammocks"],
-      description:
-        "category of the product, should not be blank and should be either tents, backpacks, sleeping-bags or hammocks",
     },
     isNew: { type: "boolean" },
-    url: { type: "string" },
+    url: stringSchema,
     reviews: {
       type: "object",
       properties: {
-        reviewsUrl: { type: "string" },
-        reviewCount: { type: "number" },
-        averageRating: { type: "number" },
+        reviewsUrl: stringSchema,
+        reviewCount: numberSchema,
+        averageRating: numberSchema,
       },
+      required: ["reviewsUrl", "reviewCount", "averageRating"],
     },
-    nameWithoutBrand: {
-      type: "string",
-      description:
-        "name of the product without the brand, should be a string and cannot be blank",
-    },
-    name: {
-      type: "string",
-      description:
-        "name of the product, including the brand, should be a string and cannot be blank",
-    },
+    nameWithoutBrand: stringSchema,
+    name: stringSchema,
     images: {
       type: "object",
       properties: {
-        primarySmall: { type: "string" },
-        primaryMedium: { type: "string" },
-        primaryLarge: { type: "string" },
-        primaryExtraLarge: { type: "string" },
+        primarySmall: stringSchema,
+        primaryMedium: stringSchema,
+        primaryLarge: stringSchema,
+        primaryExtraLarge: stringSchema,
         extraImages: {
           type: "array",
           items: {
             type: "object",
-            properties: {
-              title: { type: "string" },
-              src: { type: "string" },
-            },
+            properties: { title: stringSchema, src: stringSchema },
+            required: ["title", "src"],
           },
         },
       },
+      required: [
+        "primarySmall",
+        "primaryMedium",
+        "primaryLarge",
+        "primaryExtraLarge",
+        "extraImages",
+      ],
     },
     sizesAvailable: {
       type: "object",
       properties: {
-        zipper: { type: "array", items: { type: "string" } },
-        size: { type: "array", items: { type: "string" } },
+        zipper: { type: "array", items: stringSchema },
+        size: { type: "array", items: stringSchema },
       },
+      required: ["zipper", "size"],
     },
-    colors: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          colorCode: { type: "string" },
-          colorName: { type: "string" },
-          colorChipImageSrc: { type: "string" },
-          colorPreviewImageSrc: { type: "string" },
-        },
-      },
-    },
-    descriptionHtmlSimple: {
-      type: "string",
-      description:
-        "descriptionHtmlSimple provides a detailed description of the product as a string and cannot be blank",
-    },
-    suggestedRetailPrice: {
-      type: "number",
-      description: "Suggested Price from the manufacturer.",
-    },
+    colors: { type: "array", items: colorSchema },
+    descriptionHtmlSimple: stringSchema,
+    suggestedRetailPrice: numberSchema,
     brand: {
       type: "object",
       properties: {
-        id: { type: "string" },
-        url: { type: "string" },
-        productsUrl: { type: "string" },
-        logoSrc: { type: "string" },
-        name: { type: "string" },
+        id: stringSchema,
+        url: stringSchema,
+        productsUrl: stringSchema,
+        logoSrc: stringSchema,
+        name: stringSchema,
       },
+      required: ["id", "url", "productsUrl", "logoSrc", "name"],
     },
-    listPrice: {
-      type: "number",
-      description: "List Price from the manufacturer.",
-    },
-    finalPrice: {
-      type: "number",
-      description:
-        "Final Price of the product after any discounts or promotions have been applied. This should be a number and cannot be blank",
-    },
+    listPrice: numberSchema,
+    finalPrice: numberSchema,
   },
   required: [
+    "_id",
     "id",
+    "isClearance",
     "category",
+    "isNew",
+    "url",
+    "reviews",
     "nameWithoutBrand",
     "name",
     "images",
@@ -125,312 +170,121 @@ export const ProductSchema: JSONSchema7 = {
   ],
 };
 
-// User schema
 export const UserSchema: JSONSchema7 = {
   $schema: "http://json-schema.org/draft-07/schema#",
   title: "User",
-  description: "",
   type: "object",
   properties: {
-    _id: { type: "string" },
-    email: { type: "string", format: "email" },
-    password: {
-      type: "string",
-      minLength: 6,
-      maxLength: 100,
-      description:
-        "The password of the user, must be at least six characters long and no more than one hundred characters long",
-    },
-    name: {
-      type: "string",
-      minLength: 2,
-      maxLength: 50,
-      description:
-        "The name of the user, must be at least two characters long and no more than 50 characters long",
-    },
-    address: {
-      type: "object",
-      properties: {
-        street: {
-          type: "string",
-          minLength: 5,
-          maxLength: 100,
-          description:
-            "The street address of the user, must not be blank and must be at least ten characters long and no more than one hundred characters long",
-        },
-        city: {
-          type: "string",
-          minLength: 3,
-          maxLength: 50,
-          description:
-            "The city of the user, must not be blank and must be at least five characters long and no more than fifty characters long",
-        },
-        state: {
-          type: "string",
-          enum: [
-            "AL",
-            "AK",
-            "AZ",
-            "AR",
-            "CA",
-            "CO",
-            "CT",
-            "DE",
-            "DC",
-            "FL",
-            "GA",
-            "HI",
-            "ID",
-            "IL",
-            "IN",
-            "IA",
-            "KS",
-            "KY",
-            "LA",
-            "ME",
-            "MD",
-            "MA",
-            "MI",
-            "MN",
-            "MS",
-            "MO",
-            "MT",
-            "NE",
-            "NV",
-            "NH",
-            "NJ",
-            "NM",
-            "NY",
-            "NC",
-            "ND",
-            "OH",
-            "OK",
-            "OR",
-            "PA",
-            "RI",
-            "SC",
-            "SD",
-            "TN",
-            "TX",
-            "UT",
-            "VT",
-            "VA",
-            "WA",
-            "WV",
-            "WI",
-            "WY",
-          ],
-          description:
-            "The state of the user, must not be blank and must be one of the following states: AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY",
-        },
-        zipCode: {
-          type: "string",
-          minLength: 5,
-          maxLength: 10,
-          pattern: "^\\d{5}(-\\d{4})?$",
-          description:
-            "The zip code of the user, must not be blank and must be a valid zip code",
-        },
-        country: {
-          type: "string",
-          minLength: 2,
-          maxLength: 30,
-          pattern: "^\\w+$",
-          description:
-            "The country of the user, must not be blank and must be a valid country",
-        },
-      },
-    },
+    _id: { objectId: true },
+    email: stringSchema,
+    passwordHash: stringSchema,
+    firstName: stringSchema,
+    lastName: stringSchema,
+    address: addressSchema,
     phoneNumbers: {
       type: "array",
       items: {
         type: "object",
-        properties: {
-          type: { type: "string" },
-          number: { type: "string" },
-        },
+        properties: { type: stringSchema, number: stringSchema },
+        required: ["type", "number"],
       },
     },
-    cart: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          productId: { type: "string" },
-          productName: { type: "string" },
-          price: { type: "number" },
-          finalPrice: { type: "number" },
-          productImageSrc: { type: "string" },
-          productUrl: { type: "string" },
-          productCategory: { type: "string" },
-          productColor: {
-            type: "object",
-            properties: {
-              colorCode: { type: "string" },
-            },
-          },
-          productSize: { type: "string" },
-        },
-      },
-    },
-    createdAt: { instanceof: "Date" },
-    modifiedAt: { instanceof: "Date" },
+    cart: { type: "array", items: cartItemSchema },
+    createdAt: dateSchema,
+    modifiedAt: dateSchema,
   },
-  required: ["email", "password", "name", "createdAt", "modifiedAt"],
+  required: [
+    "_id",
+    "email",
+    "passwordHash",
+    "firstName",
+    "lastName",
+    "createdAt",
+    "modifiedAt",
+  ],
 };
 
-// Order schema
-export const OrderSchema: JSONSchema7 = {
+export const NewUserSchema: JSONSchema7 = {
+  ...UserSchema,
+  title: "New user",
+  required: UserSchema.required?.filter((field) => field !== "_id"),
+};
+
+export const CheckoutSchema: JSONSchema7 = {
   $schema: "http://json-schema.org/draft-07/schema#",
-  title: "Order",
-  description: "",
+  title: "Checkout",
   type: "object",
   properties: {
-    _id: { type: "string" },
-    userId: { type: "string" },
-    status: {
-      type: "string",
-      enum: ["pending", "processing", "shipped", "delivered"],
-      description:
-        "The status of the order, must be one of: pending, processing, shipped or delivered",
-    },
-    cardNumber: { type: "string", minLength: 16, maxLength: 16 },
-    cardExpiration: { type: "string" },
-    cardCode: { type: "number", minLength: 3, maxLength: 3 },
-    shippingAddress: {
-      type: "object",
-      properties: {
-        street: {
-          type: "string",
-          minLength: 10,
-          maxLength: 100,
-          description:
-            "The street address of the user, must not be blank and must be at least ten characters long and no more than one hundred characters long",
-        },
-        city: {
-          type: "string",
-          minLength: 5,
-          maxLength: 50,
-          description:
-            "The city of the user, must not be blank and must be at least five characters long and no more than fifty characters long",
-        },
-        state: {
-          type: "string",
-          enum: [
-            "AL",
-            "AK",
-            "AZ",
-            "AR",
-            "CA",
-            "CO",
-            "CT",
-            "DE",
-            "DC",
-            "FL",
-            "GA",
-            "HI",
-            "ID",
-            "IL",
-            "IN",
-            "IA",
-            "KS",
-            "KY",
-            "LA",
-            "ME",
-            "MD",
-            "MA",
-            "MI",
-            "MN",
-            "MS",
-            "MO",
-            "MT",
-            "NE",
-            "NV",
-            "NH",
-            "NJ",
-            "NM",
-            "NY",
-            "NC",
-            "ND",
-            "OH",
-            "OK",
-            "OR",
-            "PA",
-            "RI",
-            "SC",
-            "SD",
-            "TN",
-            "TX",
-            "UT",
-            "VT",
-            "VA",
-            "WA",
-            "WV",
-            "WI",
-            "WY",
-          ],
-          description:
-            "The state of the user, must not be blank and must be one of the following states: AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY",
-        },
-        zipCode: {
-          type: "string",
-          minLength: 5,
-          maxLength: 10,
-          pattern: "^\\d{5}(-\\d{4})?$",
-          description:
-            "The zip code of the user, must not be blank and must be a valid zip code",
-        },
-        country: {
-          type: "string",
-          minLength: 2,
-          maxLength: 30,
-          pattern: "^\\w+$",
-          description:
-            "The country of the user, must not be blank and must be a valid country",
-        },
-      },
-    },
-    orderItems: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          productId: { type: "string" },
-          productName: { type: "string" },
-          price: { type: "number" },
-          finalPrice: { type: "number" },
-          productImageSrc: { type: "string" },
-          productUrl: { type: "string" },
-          productCategory: { type: "string" },
-          productColor: {
-            type: "object",
-            properties: {
-              colorCode: { type: "string" },
-            },
-          },
-          productSize: { type: "string" },
-        },
-      },
-    },
-    createdAt: { instanceof: "Date" },
-    modifiedAt: { instanceof: "Date" },
-    totalPrice: {
-      type: "number",
-      description: "The total price of the order, must be a number",
-    },
-    shippingCost: {
-      type: "number",
-      description: "The shipping cost of the order, must be a number",
-    },
-    taxAmount: {
-      type: "number",
-      description: "The tax amount of the order, must be a number",
-    },
+    userId: stringSchema,
+    firstName: stringSchema,
+    lastName: stringSchema,
+    street: stringSchema,
+    street2: stringSchema,
+    city: stringSchema,
+    usState: stateSchema,
+    postalCode: stringSchema,
+    country: stringSchema,
+    cardNumber: stringSchema,
+    expiration: stringSchema,
+    securityCode: stringSchema,
+    cartItems: stringSchema,
+    totalPrice: stringSchema,
+    taxAmount: stringSchema,
+    shippingCost: stringSchema,
   },
   required: [
     "userId",
+    "firstName",
+    "lastName",
+    "street",
+    "street2",
+    "city",
+    "usState",
+    "postalCode",
+    "country",
+    "cardNumber",
+    "expiration",
+    "securityCode",
+    "cartItems",
+    "totalPrice",
+    "taxAmount",
+    "shippingCost",
+  ],
+};
+
+export const OrderSchema: JSONSchema7 = {
+  $schema: "http://json-schema.org/draft-07/schema#",
+  title: "Order",
+  type: "object",
+  properties: {
+    _id: { objectId: true },
+    userId: stringSchema,
+    firstName: stringSchema,
+    lastName: stringSchema,
+    status: {
+      type: "string",
+      enum: ["pending", "processing", "shipped", "delivered"],
+    },
+    cardNumber: stringSchema,
+    cardExpiration: stringSchema,
+    cardCode: numberSchema,
+    shippingAddress: addressSchema,
+    orderItems: CartItemsSchema,
+    createdAt: dateSchema,
+    modifiedAt: dateSchema,
+    totalPrice: numberSchema,
+    shippingCost: numberSchema,
+    taxAmount: numberSchema,
+  },
+  required: [
+    "_id",
+    "userId",
+    "firstName",
+    "lastName",
     "status",
-    "paymentMethod",
+    "cardNumber",
+    "cardExpiration",
+    "cardCode",
     "shippingAddress",
     "orderItems",
     "createdAt",
@@ -441,29 +295,17 @@ export const OrderSchema: JSONSchema7 = {
   ],
 };
 
-// Alert schema
 export const AlertSchema: JSONSchema7 = {
   $schema: "http://json-schema.org/draft-07/schema#",
   title: "Alert",
-  description: "",
   type: "object",
   properties: {
-    _id: { type: "string" },
-    title: { type: "string" },
-    type: {
-      type: "string",
-      enum: ["warning", "info", "promotion"],
-      description:
-        "The type of the alert, must be one of: warning, info or promotion",
-    },
-    status: {
-      type: "string",
-      enum: ["active", "inactive"],
-      description:
-        "The status of the alert, must be one of: active or inactive",
-    },
-    createdAt: { instanceof: "Date" },
-    modifiedAt: { instanceof: "Date" },
+    _id: stringSchema,
+    title: stringSchema,
+    type: { type: "string", enum: ["warning", "info", "promotion"] },
+    status: { type: "string", enum: ["active", "inactive"] },
+    createdAt: dateSchema,
+    modifiedAt: dateSchema,
   },
-  required: ["title", "type", "status", "createdAt", "modifiedAt"],
+  required: ["_id", "title", "type", "status", "createdAt", "modifiedAt"],
 };

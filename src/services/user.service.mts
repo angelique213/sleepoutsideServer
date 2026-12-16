@@ -2,7 +2,8 @@ import argon2 from "argon2";
 import type { User } from "../models/types.mts";
 import userModel from "../models/user.model.mts";
 import { generateToken, validator } from "./utils.mts";
-import { UserSchema } from "../models/schemas.mts";
+import { NewUserSchema } from "../models/schemas.mts";
+import type { OptionalId } from "mongodb";
 
 const login = async (email: string, password: string) => {
   // Check if the user exists in the database. the user will be providing an email as identifier...so we will need a function in the model to retrieve a user by email
@@ -27,18 +28,20 @@ const login = async (email: string, password: string) => {
 const createUser = async (
   email: string,
   password: string,
-  name: string,
+  firstName: string,
+  lastName: string,
 ): Promise<boolean> => {
   const hashedPassword = await argon2.hash(password);
-  const newUser: User = {
+  const newUser: OptionalId<User> = {
     email,
     passwordHash: hashedPassword,
-    name,
+    firstName,
+    lastName,
     createdAt: new Date(),
     modifiedAt: new Date(),
   };
 
-  validator(UserSchema, newUser);
+  validator(NewUserSchema, newUser);
   const success = await userModel.createUser(newUser);
   if (!success) {
     return false;
